@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bem Senior</title>
+    <style>
+/* ============================
+   RESET & BASE
+============================ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: Arial, sans-serif; min-height: 100vh; font-size: 14px; }
+
+/* ============================
+   TELA DE AUTH (LOGIN / CADASTRO)
+============================ */
+#tela-auth {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #2c3e50, #3498db);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.auth-box {
+    background: white;
+    border-radius: 16px;
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+}
+.auth-logo  { font-size: 48px; text-align: center; margin-bottom: 10px; }
+.auth-titulo { text-align: center; font-size: 24px; color: #2c3e50; margin-bottom: 4px; }
+.auth-sub   { text-align: center; font-size: 13px; color: #888; margin-bottom: 28px; }
+
+.auth-tabs  { display: flex; border-radius: 8px; overflow: hidden; border: 1px solid #ddd; margin-bottom: 24px; }
+.auth-tab   { flex: 1; padding: 10px; border: none; background: #f9f9f9; cursor: pointer; font-size: 14px; color: #666; transition: 0.2s; }
+.auth-tab.ativo { background: #3498db; color: white; font-weight: bold; }
+
+.lembrar-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #666;
+    cursor: pointer;
+    margin-bottom: 6px;
+    user-select: none;
+}
+.lembrar-check input { width: 15px; height: 15px; cursor: pointer; accent-color: #3498db; }
+
+.auth-erro  { font-size: 12px; color: #e74c3c; margin-bottom: 12px; min-height: 16px; }
+.btn-auth   { width: 100%; padding: 12px; background: #3498db; color: white; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; margin-top: 4px; transition: 0.2s; }
+.btn-auth:hover { background: #2980b9; }
+
+.contas-titulo { font-size: 12px; color: #888; text-transform: uppercase; margin: 20px 0 10px; text-align: center; }
+.conta-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border: 1px solid #e0e0e0; border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: 0.2s; }
+.conta-item:hover { border-color: #3498db; background: #f0f8ff; }
+.conta-item .conta-info p    { font-size: 14px; color: #333; font-weight: bold; }
+.conta-item .conta-info span { font-size: 12px; color: #888; }
+.conta-item .conta-seta { font-size: 18px; color: #3498db; }
+
+/* ============================
+   SISTEMA PRINCIPAL
+============================ */
+#tela-sistema { display: flex; min-height: 100vh; }
+
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 999; }
+.overlay.visivel { display: block; }
+
+/* MENU */
+.menu { width: 220px; background-color: #2c3e50; height: 100vh; padding: 20px 0; transition: width 0.3s; overflow: hidden; flex-shrink: 0; position: fixed; top: 0; left: 0; z-index: 1000; overflow-y: auto; }
+.menu.recolhido { width: 0; }
+
+.menu-header { display: flex; align-items: center; gap: 10px; padding: 0 14px; margin-bottom: 16px; white-space: nowrap; }
+.menu-header h2 { color: white; font-size: 18px; }
+
+.btn-recolher-menu { background: none; border: none; color: white; font-size: 20px; cursor: pointer; padding: 2px 4px; border-radius: 4px; line-height: 1; flex-shrink: 0; }
+.btn-recolher-menu:hover { background-color: #34495e; }
+
+.menu-usuario { display: flex; align-items: center; gap: 10px; padding: 10px 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 10px; white-space: nowrap; overflow: hidden; }
+.menu-avatar { font-size: 22px; flex-shrink: 0; }
+.menu-user-info p    { color: white; font-size: 13px; font-weight: bold; }
+.menu-user-info span { color: #bdc3c7; font-size: 11px; }
+
+.btn-abrir { display: none; position: fixed; top: 16px; left: 16px; background-color: #2c3e50; border: none; color: white; font-size: 20px; cursor: pointer; padding: 6px 10px; border-radius: 4px; z-index: 998; }
+.btn-abrir:hover { background-color: #34495e; }
+.btn-abrir.visivel { display: block; }
+
+.menu a { display: flex; align-items: center; gap: 12px; color: #bdc3c7; text-decoration: none; padding: 14px; font-size: 14px; white-space: nowrap; }
+.menu a:hover { background-color: #34495e; color: white; }
+.menu a.ativo  { background-color: #3498db; color: white; }
+
+/* CONTEÚDO */
+.conteudo { flex: 1; margin-left: 220px; padding: 40px 60px; background-color: #f0f2f5; display: flex; justify-content: center; align-items: flex-start; overflow-y: auto; min-height: 100vh; transition: margin-left 0.3s; }
+.pagina { display: none; width: 100%; max-width: 600px; }
+.pagina.ativa { display: block; }
+
+/* CARDS */
+.card { background-color: white; border-radius: 10px; padding: 30px; width: 100%; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+.card h2 { font-size: 18px; color: #333; margin-bottom: 24px; border-bottom: 1px solid #eee; padding-bottom: 12px; }
+
+/* FORMULÁRIOS */
+.linha { display: flex; gap: 16px; margin-bottom: 16px; }
+.campo { display: flex; flex-direction: column; flex: 1; margin-bottom: 14px; }
+.campo label { font-size: 12px; color: #666; margin-bottom: 4px; }
+.campo input, .campo select { padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; outline: none; background-color: #f9f9f9; }
+.campo input:focus, .campo select:focus { border-color: #3498db; background-color: white; }
+.campo input:disabled, .campo select:disabled { background-color: #f0f0f0; color: #333; }
+
+.botoes { display: flex; gap: 12px; margin-top: 24px; }
+.btn-salvar { padding: 10px 24px; background-color: #3498db; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+.btn-salvar:hover { background-color: #2980b9; }
+.btn-editar { padding: 10px 24px; background-color: #95a5a6; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+.btn-editar:hover { background-color: #7f8c8d; }
+
+.mensagem { margin-top: 16px; font-size: 13px; }
+
+.dados-salvos { margin-top: 24px; border-top: 1px solid #eee; padding-top: 16px; display: none; }
+.dados-salvos h3  { font-size: 14px; color: #333; margin-bottom: 12px; }
+.dados-salvos p   { font-size: 13px; color: #555; margin-bottom: 6px; }
+.dados-salvos span { font-weight: bold; color: #333; }
+
+.card-paciente { display: none; background: linear-gradient(135deg, #3498db, #2c3e50); border-radius: 10px; padding: 24px; color: white; margin-bottom: 20px; }
+.card-paciente .avatar { width: 56px; height: 56px; border-radius: 50%; background-color: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 14px; }
+.card-paciente h3 { font-size: 24px; margin-bottom: 10px; }
+.card-paciente .info-linha { font-size: 16px; opacity: 0.85; margin-bottom: 8px; }
+.badge { display: inline-block; background-color: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 20px; font-size: 15px; margin-top: 12px; }
+
+/* MEDICAMENTOS */
+.lista-med { margin-top: 20px; }
+.item-med { background-color: #f8f9fa; border-left: 4px solid #3498db; border-radius: 6px; padding: 12px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+.item-med .info p    { font-size: 14px; color: #333; font-weight: bold; }
+.item-med .info span { font-size: 12px; color: #666; }
+.btn-excluir { background-color: #e74c3c; color: white; border: none; border-radius: 4px; padding: 6px 12px; cursor: pointer; font-size: 12px; }
+.btn-excluir:hover { background-color: #c0392b; }
+.vazio { font-size: 13px; color: #aaa; text-align: center; padding: 20px 0; }
+
+/* ALARMES */
+.alarme-form { background: #f8f9fa; border-radius: 8px; padding: 16px; margin-bottom: 20px; border: 1px solid #e9ecef; }
+.alarme-form h3 { font-size: 14px; color: #555; margin-bottom: 12px; }
+.lista-alarmes { margin-top: 4px; }
+.item-alarme { background: white; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #e9ecef; transition: border-color 0.2s; }
+.alarme-esq { display: flex; align-items: center; gap: 14px; }
+.alarme-hora { font-size: 22px; font-weight: bold; color: #2c3e50; min-width: 56px; }
+.alarme-info p    { font-size: 14px; color: #333; font-weight: bold; margin-bottom: 2px; }
+.alarme-info span { font-size: 12px; color: #666; }
+.alarme-dias { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+.dia-pill { font-size: 10px; padding: 2px 7px; border-radius: 10px; background: #e8f4fd; color: #2980b9; font-weight: bold; }
+.tag-tratamento { font-size: 10px; background: #eee; color: #666; padding: 2px 6px; border-radius: 4px; margin-left: 5px; text-transform: uppercase; }
+.alarme-dir { display: flex; align-items: center; gap: 10px; }
+
+.toggle { position: relative; width: 40px; height: 22px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; inset: 0; background: #ccc; border-radius: 22px; cursor: pointer; transition: 0.3s; }
+.slider:before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: 0.3s; }
+.toggle input:checked + .slider { background: #2ecc71; }
+.toggle input:checked + .slider:before { transform: translateX(18px); }
+
+/* TOAST */
+.toast { position: fixed; bottom: 30px; right: 30px; background: #2c3e50; color: white; padding: 16px 22px; border-radius: 10px; font-size: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.25); display: none; z-index: 9999; max-width: 300px; animation: slideIn 0.3s ease; }
+.toast.show { display: block; }
+.toast .toast-titulo { font-weight: bold; font-size: 15px; margin-bottom: 4px; }
+.toast .toast-fechar { position: absolute; top: 8px; right: 12px; cursor: pointer; opacity: 0.7; font-size: 16px; }
+.toast .toast-fechar:hover { opacity: 1; }
+@keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* PRÓXIMOS ALARMES (card lista no início) */
+.card-proximos { background: linear-gradient(135deg, #f39c12, #e67e22); border-radius: 10px; padding: 20px 24px; color: white; margin-bottom: 20px; }
+.card-proximos h4 { font-size: 13px; opacity: 0.85; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+.prox-item { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.15); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; }
+.prox-item:last-child { margin-bottom: 0; }
+.prox-item .prox-hora-item { font-size: 20px; font-weight: bold; min-width: 52px; }
+.prox-item .prox-info p    { font-size: 14px; font-weight: bold; margin-bottom: 2px; }
+.prox-item .prox-info span { font-size: 12px; opacity: 0.85; }
+.prox-item .prox-freq { font-size: 11px; background: rgba(255,255,255,0.25); padding: 3px 8px; border-radius: 10px; white-space: nowrap; }
+
+/* PRÓXIMO ALARME (card antigo — mantido para compatibilidade, agora oculto) */
+.card-proximo { display:none; }
+
+.lista-tags-inicio { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.tag-inicio { background: #e0e0e0; color: #444; padding: 4px 12px; border-radius: 15px; font-size: 12px; font-weight: bold; }
+
+/* CONFIGURAÇÕES */
+.config-linha { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #f0f0f0; }
+.config-linha:last-child { border-bottom: none; }
+.config-info p    { font-size: 14px; color: #333; font-weight: bold; margin-bottom: 2px; }
+.config-info span { font-size: 12px; color: #888; }
+.config-select { padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; outline: none; background: #f9f9f9; }
+
+/* MODAL SAIR */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9998; align-items: center; justify-content: center; }
+.modal-overlay.aberto { display: flex; }
+.modal-box { background: white; border-radius: 14px; padding: 36px 32px; text-align: center; max-width: 340px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: slideIn 0.2s ease; }
+.modal-icone { font-size: 40px; margin-bottom: 12px; }
+.modal-box h3 { font-size: 20px; color: #2c3e50; margin-bottom: 8px; }
+.modal-box p  { font-size: 14px; color: #666; margin-bottom: 28px; }
+.modal-botoes { display: flex; gap: 12px; }
+.btn-modal-cancelar  { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px; background: white; cursor: pointer; font-size: 14px; color: #666; }
+.btn-modal-cancelar:hover { background: #f5f5f5; }
+.btn-modal-confirmar { flex: 1; padding: 10px; border: none; border-radius: 8px; background: #e74c3c; color: white; cursor: pointer; font-size: 14px; font-weight: bold; }
+.btn-modal-confirmar:hover { background: #c0392b; }
+
+/* DIAS DA SEMANA */
+.dia-check { font-size: 12px; cursor: pointer; padding: 4px 10px; border-radius: 20px; border: 1px solid #ddd; background: #f9f9f9; user-select: none; display: flex; align-items: center; gap: 4px; }
+.dia-check input { display: none; }
+.dia-check:has(input:checked) { background: #3498db; color: white; border-color: #3498db; }
+
+/* LISTA REFERÊNCIA DE MEDICAMENTOS */
+.lista-ref-med { display: flex; flex-direction: column; gap: 10px; }
+.ref-med-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #3498db;
+    transition: background 0.2s;
+}
+.ref-med-item:hover { background: #eaf4fd; }
+.ref-med-icon { font-size: 20px; flex-shrink: 0; }
+.ref-med-info p    { font-size: 14px; font-weight: bold; color: #2c3e50; margin-bottom: 2px; }
+.ref-med-info span { font-size: 12px; color: #666; }
+
+body.dark .ref-med-item  { background: #0f3460; border-left-color: #3498db; }
+body.dark .ref-med-item:hover { background: #1a4a7a; }
+body.dark .ref-med-info p    { color: #eee; }
+body.dark .ref-med-info span { color: #aaa; }
+
+/* TEMA ESCURO */
+body.dark .card            { background-color: #16213e; color: #eee; }
+body.dark .card h2         { color: #eee; border-color: #2a2a4a; }
+body.dark .conteudo        { background-color: #1a1a2e; }
+body.dark .campo input,
+body.dark .campo select    { background-color: #0f3460; color: #eee; border-color: #2a2a4a; }
+body.dark .config-info p   { color: #eee; }
+body.dark .config-info span{ color: #aaa; }
+body.dark .config-linha    { border-color: #2a2a4a; }
+body.dark .alarme-form     { background: #16213e; border-color: #2a2a4a; }
+body.dark .item-alarme     { background: #16213e; border-color: #2a2a4a; }
+body.dark .item-med        { background-color: #16213e; }
+body.dark .item-med .info p{ color: #eee; }
+body.dark .alarme-hora     { color: #eee; }
+body.dark .alarme-info p   { color: #eee; }
+body.dark .config-select   { background: #0f3460; color: #eee; border-color: #2a2a4a; }
+body.dark .dados-salvos p  { color: #aaa; }
+body.dark .dados-salvos span { color: #eee; }
+body.dark .btn-abrir       { background-color: #16213e; }
+body.dark .modal-box       { background: #16213e; }
+body.dark .modal-box h3    { color: #eee; }
+body.dark .modal-box p     { color: #aaa; }
+body.dark .btn-modal-cancelar { background: #0f3460; color: #eee; border-color: #2a2a4a; }
+
+/* GUIA DO APP */
+.guia-lista { display: flex; flex-direction: column; gap: 14px; margin-top: 4px; }
+.guia-item { display: flex; align-items: flex-start; gap: 14px; padding: 14px; background: #f8f9fa; border-radius: 8px; }
+.guia-num { width: 30px; height: 30px; min-width: 30px; background: #3498db; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; }
+.guia-texto p    { font-size: 14px; color: #2c3e50; margin-bottom: 4px; }
+.guia-texto span { font-size: 13px; color: #666; line-height: 1.5; }
+
+body.dark .guia-item       { background: #0f3460; }
+body.dark .guia-texto p    { color: #eee; }
+body.dark .guia-texto span { color: #aaa; }
+
+/* RESPONSIVIDADE MOBILE */
+@media (max-width: 768px) {
+    #tela-sistema { flex-direction: column; }
+    .menu { position: fixed; left: 0; top: 0; width: 220px !important; height: 100%; transform: translateX(0); transition: transform 0.3s ease; }
+    .menu.recolhido { transform: translateX(-100%); width: 220px !important; }
+    .btn-abrir { display: block !important; top: 10px; left: 10px; }
+    .btn-recolher-menu { display: none; }
+    .conteudo { margin-left: 0 !important; padding: 70px 15px 20px; width: 100%; }
+    .pagina   { max-width: 100%; }
+    .card, .card-paciente, .card-proximo { padding: 20px; }
+    .linha { flex-direction: column; gap: 12px; }
+    .campo { width: 100%; }
+    .campo input, .campo select { width: 100%; }
+    .botoes { flex-direction: column; }
+    .btn-salvar, .btn-editar { width: 100%; }
+    .card-paciente h3 { font-size: 20px; }
+    .card-paciente .info-linha { font-size: 14px; }
+    .item-alarme { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .alarme-dir  { width: 100%; justify-content: space-between; }
+    .alarme-esq  { width: 100%; }
+    .toast { right: 10px; left: 10px; bottom: 15px; max-width: 100%; }
+    .auth-box { padding: 30px 20px; }
+}
+    </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     TELA DE LOGIN / CADASTRO
+══════════════════════════════ -->
+<div id="tela-auth">
+    <div class="auth-box">
+        <div class="auth-logo">💊</div>
+        <h1 class="auth-titulo">Bem Senior</h1>
+        <p class="auth-sub">Gerenciador de Medicamentos</p>
+
+        <div class="auth-tabs">
+            <button class="auth-tab ativo" onclick="mudarAba('login')"   >Entrar</button>
+            <button class="auth-tab"       onclick="mudarAba('cadastro')">Criar conta</button>
+        </div>
+
+        <!-- LOGIN -->
+        <div id="form-login">
+            <div class="campo">
+                <label>Usuário</label>
+                <input id="login-nome" type="text" placeholder="Seu usuário" oninput="this.value=this.value.replace(/[0-9]/g,'')"/>
+            </div>
+            <div class="campo">
+                <label>Senha</label>
+                <input id="login-senha" type="password" placeholder="••••••"/>
+            </div>
+            <label class="lembrar-check">
+                <input type="checkbox" id="login-lembrar"/>
+                <span>Lembrar meu login</span>
+            </label>
+            <p class="auth-erro" id="login-erro"></p>
+            <button class="btn-auth" onclick="fazerLogin()">Entrar</button>
+
+            <div id="contas-salvas-box" style="display:none">
+                <p class="contas-titulo">Contas salvas neste dispositivo:</p>
+                <div id="lista-contas-salvas"></div>
+            </div>
+        </div>
+
+        <!-- CADASTRO -->
+        <div id="form-cadastro" style="display:none">
+            <div class="campo">
+                <label>Nome completo</label>
+                <input id="cad-nome" type="text" placeholder="Seu nome completo" oninput="this.value=this.value.replace(/[0-9]/g,'')"/>
+            </div>
+            <div class="campo">
+                <label>Data de nascimento</label>
+                <input id="cad-nasc" type="date" min="1960-01-01" max="2025-12-31"/>
+            </div>
+            <div class="campo">
+                <label>Senha</label>
+                <input id="cad-senha" type="password" placeholder="Crie uma senha"/>
+            </div>
+            <div class="campo">
+                <label>Confirmar senha</label>
+                <input id="cad-senha2" type="password" placeholder="Repita a senha"/>
+            </div>
+            <p class="auth-erro" id="cad-erro"></p>
+            <button class="btn-auth" onclick="fazerCadastro()">Criar conta</button>
+        </div>
+
+    </div>
+</div>
+
+<!-- ══════════════════════════════
+     SISTEMA PRINCIPAL
+══════════════════════════════ -->
+<div id="tela-sistema" style="display:none">
+
+    <div class="overlay" id="overlay" onclick="fecharMenuMobile()"></div>
+    <button class="btn-abrir" id="btn-abrir" onclick="abrirMenu()">☰</button>
+
+    <div class="menu" id="menu">
+        <div class="menu-header">
+            <button class="btn-recolher-menu" onclick="recolher()">☰</button>
+            <h2>BEM SENIOR</h2>
+        </div>
+        <div class="menu-usuario" id="menu-usuario">
+            <div class="menu-avatar">👤</div>
+            <div class="menu-user-info">
+                <p id="menu-nome-user">—</p>
+                <span id="menu-nasc-user">—</span>
+            </div>
+        </div>
+        <a href="#" onclick="mostrar('inicio')"       class="ativo">🏠 Início</a>
+        <a href="#" onclick="mostrar('dados')"                     >👤 Dados básicos</a>
+        <a href="#" onclick="mostrar('medicamentos')"              >💊 Medicamentos</a>
+        <a href="#" onclick="mostrar('alarmes')"                   >⏰ Alarmes</a>
+        <a href="#" onclick="mostrar('configuracoes')"             >⚙️ Configurações</a>
+        <a href="#" onclick="confirmarSair()"                      >🚪 Sair</a>
+    </div>
+
+    <div class="conteudo">
+
+        <!-- INÍCIO -->
+        <div class="pagina ativa" id="pagina-inicio">
+            <div class="card">
+                <h2 id="titulo-boas-vindas">🏠 Bem vindo!</h2>
+                <p style="color:#666; font-size:14px;">Selecione uma opção no menu lateral.</p>
+                <div id="container-tratamentos" style="margin-top:20px; display:none;">
+                    <p style="font-size:12px; color:#888; text-transform:uppercase;">Tratamentos Ativos:</p>
+                    <div class="lista-tags-inicio" id="lista-tratamentos-inicio"></div>
+                </div>
+            </div>
+
+
+            <div class="card-proximos" id="card-proximos" style="display:none;">
+                <h4>⏰ Próximos medicamentos de hoje</h4>
+                <div id="lista-proximos"></div>
+            </div>
+            <div class="card-paciente" id="card-paciente">
+                <div class="avatar">👤</div>
+                <h3 id="i-nome"></h3>
+                <p class="info-linha">📄 CPF: <span id="i-cpf"></span></p>
+                <p class="info-linha">🎂 Nascimento: <span id="i-datanasc"></span></p>
+                <p class="info-linha">📍 <span id="i-endereco"></span></p>
+                <span class="badge">🩸 <span id="i-tipo"></span></span>
+            </div>
+
+        </div>
+
+        <!-- DADOS BÁSICOS -->
+        <div class="pagina" id="pagina-dados">
+            <div class="card">
+                <h2>👤 Dados Básicos</h2>
+                <div class="linha">
+                    <div class="campo">
+                        <label>Nome completo</label>
+                        <input id="nome" type="text" placeholder="Nome completo" disabled
+                            oninput="this.value=this.value.replace(/[0-9]/g,'')"/>
+                    </div>
+                </div>
+                <div class="linha">
+                    <div class="campo">
+                        <label>CPF</label>
+                        <input id="cpf" type="text" placeholder="000.000.000-00" disabled maxlength="14"
+                            oninput="formatarCPF(this)"/>
+                    </div>
+                    <div class="campo">
+                        <label>Data de nascimento</label>
+                        <input id="datanasc" type="date" disabled min="1960-01-01" max="2025-12-31"/>
+                    </div>
+                    <div class="campo" style="max-width:120px">
+                        <label>Tipo sanguíneo</label>
+                        <select id="tipo" disabled>
+                            <option value="">--</option>
+                            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                            <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="linha">
+                    <div class="campo">
+                        <label>Rua</label>
+                        <input id="rua" type="text" placeholder="Nome da rua" disabled
+                            oninput="this.value=this.value.replace(/[0-9]/g,'')"/>
+                    </div>
+                    <div class="campo" style="max-width:100px">
+                        <label>Número</label>
+                        <input id="numero" type="text" placeholder="Nº" disabled maxlength="6"
+                            oninput="this.value=this.value.replace(/\D/g,'')"/>
+                    </div>
+                </div>
+                <div class="linha">
+                    <div class="campo">
+                        <label>Bairro</label>
+                        <input id="bairro" type="text" placeholder="Bairro" disabled
+                            oninput="this.value=this.value.replace(/[0-9]/g,'')"/>
+                    </div>
+                    <div class="campo">
+                        <label>Cidade/UF</label>
+                        <input id="cidade" type="text" placeholder="Cidade - UF" disabled
+                            oninput="this.value=this.value.replace(/[0-9]/g,'')"/>
+                    </div>
+                </div>
+                <div class="botoes">
+                    <button class="btn-editar" onclick="editar()">✏️ Editar</button>
+                    <button class="btn-salvar" onclick="salvar()">💾 Salvar</button>
+                </div>
+                <p class="mensagem" id="mensagem"></p>
+                <div class="dados-salvos" id="dados-salvos">
+                    <h3>✅ Dados salvos:</h3>
+                    <p>Nome: <span id="s-nome"></span></p>
+                    <p>CPF: <span id="s-cpf"></span></p>
+                    <p>Nascimento: <span id="s-datanasc"></span></p>
+                    <p>Tipo sanguíneo: <span id="s-tipo"></span></p>
+                    <p>Endereço: <span id="s-endereco"></span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- MEDICAMENTOS -->
+        <div class="pagina" id="pagina-medicamentos">
+            <div class="card">
+                <h2>💊 Medicamentos</h2>
+                <div class="linha"><div class="campo"><label>Nome do medicamento</label><input id="med-nome" type="text" placeholder="Ex: Losartana"/></div></div>
+                <div class="linha">
+                    <div class="campo"><label>Dosagem</label><input id="med-dosagem" type="number" placeholder="Ex: 50"/></div>
+                    <div class="campo" style="max-width:100px"><label>Unidade</label>
+                        <select id="med-unidade"><option>mg</option><option>mcg</option><option>g</option><option>ml</option></select>
+                    </div>
+                    <div class="campo"><label>Tratamento</label>
+                        <select id="med-tratamento" onchange="toggleTratamentoOutro(this)">
+                            <option value="">Selecione...</option>
+                            <option>Hipertensão</option>
+                            <option>Diabetes</option>
+                            <option>Tireóide</option>
+                            <option>Depressão</option>
+                            <option>Colesterol</option>
+                            <option value="__outro__">Outro...</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="outro-tratamento-box" style="display:none; margin-bottom:14px;">
+                    <div class="campo">
+                        <label>Descreva o tratamento</label>
+                        <input id="med-tratamento-outro" type="text" placeholder="Ex: Ansiedade, Infecção..."/>
+                    </div>
+                </div>
+                <div class="botoes"><button class="btn-salvar" onclick="adicionarMed()">➕ Adicionar</button></div>
+                <p class="mensagem" id="med-mensagem"></p>
+                <div class="lista-med" id="lista-med"><p class="vazio">Nenhum medicamento cadastrado.</p></div>
+            </div>
+        </div>
+
+        <!-- ALARMES -->
+        <div class="pagina" id="pagina-alarmes">
+            <div class="card">
+                <h2>⏰ Alarmes de medicamentos</h2>
+                <div class="alarme-form">
+                    <h3>Novo alarme</h3>
+                    <div class="linha">
+                        <div class="campo">
+                            <label>Medicamento</label>
+                            <select id="al-med"><option value="">Selecione...</option></select>
+                        </div>
+                        <div class="campo" style="max-width:130px">
+                            <label>Horário</label>
+                            <input id="al-hora" type="time"/>
+                        </div>
+                    </div>
+                    <div class="linha">
+                        <div class="campo">
+                            <label>Frequência</label>
+                            <select id="al-frequencia">
+                                <option value="">Sem repetição</option>
+                                <option value="1h">A cada 1 hora</option>
+                                <option value="2h">A cada 2 horas</option>
+                                <option value="4h">A cada 4 horas</option>
+                                <option value="6h">A cada 6 horas</option>
+                                <option value="8h">A cada 8 horas</option>
+                                <option value="12h">A cada 12 horas</option>
+                                <option value="24h">Uma vez ao dia</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="linha" style="margin-bottom:0">
+                        <div class="campo">
+                            <label>Dias da semana</label>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;" id="dias-semana">
+                                <label class="dia-check"><input type="checkbox" value="Dom"> Dom</label>
+                                <label class="dia-check"><input type="checkbox" value="Seg" checked> Seg</label>
+                                <label class="dia-check"><input type="checkbox" value="Ter" checked> Ter</label>
+                                <label class="dia-check"><input type="checkbox" value="Qua" checked> Qua</label>
+                                <label class="dia-check"><input type="checkbox" value="Qui" checked> Qui</label>
+                                <label class="dia-check"><input type="checkbox" value="Sex" checked> Sex</label>
+                                <label class="dia-check"><input type="checkbox" value="Sáb"> Sáb</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="botoes">
+                        <button class="btn-salvar" onclick="adicionarAlarme()">⏰ Adicionar alarme</button>
+                    </div>
+                    <p class="mensagem" id="al-mensagem"></p>
+                </div>
+                <div class="lista-alarmes" id="lista-alarmes">
+                    <p class="vazio">Nenhum alarme cadastrado.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONFIGURAÇÕES -->
+        <div class="pagina" id="pagina-configuracoes">
+            <div class="card">
+                <h2>🔔 Notificações</h2>
+                <div class="config-linha">
+                    <div class="config-info"><p>Som dos alarmes</p><span>Toca um bipe ao disparar o alarme</span></div>
+                    <label class="toggle"><input type="checkbox" id="cfg-som" checked onchange="salvarConfig()"><span class="slider"></span></label>
+                </div>
+                <div class="config-linha">
+                    <div class="config-info"><p>Voz</p><span>Fala o nome do medicamento em voz alta</span></div>
+                    <label class="toggle"><input type="checkbox" id="cfg-voz" checked onchange="salvarConfig()"><span class="slider"></span></label>
+                </div>
+                <div class="config-linha">
+                    <div class="config-info"><p>Antecipar aviso</p><span>Avisar antes do horário do alarme</span></div>
+                    <select id="cfg-antecipar" class="config-select" onchange="salvarConfig()">
+                        <option value="0">Não antecipar</option>
+                        <option value="5">5 minutos antes</option>
+                        <option value="10">10 minutos antes</option>
+                        <option value="15">15 minutos antes</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card">
+                <h2>🎨 Aparência</h2>
+                <div class="config-linha">
+                    <div class="config-info"><p>Tema escuro</p><span>Muda o visual para modo escuro</span></div>
+                    <label class="toggle"><input type="checkbox" id="cfg-tema" onchange="aplicarTema()"><span class="slider"></span></label>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- fim .conteudo -->
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <span class="toast-fechar" onclick="fecharToast()">✕</span>
+        <div class="toast-titulo" id="toast-titulo"></div>
+        <div id="toast-corpo"></div>
+    </div>
+
+</div><!-- fim #tela-sistema -->
+
+<!-- Modal confirmação sair -->
+<div class="modal-overlay" id="modal-sair">
+    <div class="modal-box">
+        <div class="modal-icone">🚪</div>
+        <h3>Sair da conta?</h3>
+        <p>Você será redirecionado para a tela de login.</p>
+        <div class="modal-botoes">
+            <button class="btn-modal-cancelar"  onclick="fecharModalSair()">Cancelar</button>
+            <button class="btn-modal-confirmar" onclick="executarSair()">Sair</button>
+        </div>
+    </div>
+</div>
+
+<script src="bem-senior.js"></script>
+
+
+</body>
+</html>
